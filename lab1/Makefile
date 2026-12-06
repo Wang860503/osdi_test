@@ -5,7 +5,7 @@ OBJCOPY := aarch64-linux-gnu-objcopy
 CFLAGS := 
 LDFLAGS := -T linker.ld
 TARGET := kernel.img
-ELF := kernel8.elf
+ELF := kernel.elf
 
 SRC_S := $(wildcard *.S)
 SRC_C := $(wildcard *.c)
@@ -22,17 +22,18 @@ $(ELF): $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
 %.o: %.S
-	$(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rf *.o $(ELF) $(TARGET)
+	@rm -rf *.o $(ELF) $(TARGET)
 
 run: $(TARGET)
-	qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio
+	#qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio
+	@qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -serial null -serial stdio
 
 debug: $(TARGET)
-	qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio -S s
+	@qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio -S s
 
