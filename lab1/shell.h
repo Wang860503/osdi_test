@@ -19,7 +19,5 @@ typedef struct {
 }cmd_struct;
 
 void shell_init(void);
-void shell_wait(unsigned int s);
-void shell_exec(unsigned int cmd);
 
 #endif

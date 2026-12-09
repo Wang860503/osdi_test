@@ -81,11 +81,66 @@ char uart_getc(void) {
 	return (char)(mmio_read(AUX_MU_IO_REG) & 0xFF);
 }
 
-void uart_puts(const char *s) {
-	while (*s) {
-		if (*s == '\n') {
-			uart_send('\r'); // next line
+void uart_puts(const char *s, ...) {
+	va_list args;
+	va_start(args, s);
+
+	char ch;
+	while (ch = *(s++)) {
+		if (ch != '%') {
+			uart_send(ch);
+			continue;
+		} 
+		
+		ch = *(s++);
+		if (ch == '\0') {
+			break;
 		}
-		uart_send(*s++);
+
+		
+		switch (ch) {
+			case 'd':
+				int num = va_arg(args, int);
+				unsigned int pos_num;
+				if(num < 0) {
+					uart_send('-');
+					pos_num = -(unsigned int)num;
+				} else {
+					pos_num = (unsigned int)num;
+				}
+				
+				char buf[12];
+				int i = 0;
+				do {
+					buf[i++] = '0' + (pos_num % 10);
+					pos_num /= 10;
+				} while (pos_num > 0);
+
+				while(i > 0) {
+					uart_send(buf[--i]);
+				}
+				break;
+			case 's':
+				const char *str = va_arg(args, const char *);
+				if(str) {
+					while(*str) {
+						uart_send(*str++);
+					}	
+				}
+				break;
+			default:
+				uart_send(ch);
+				break;
+		};
 	}
+
+	va_end(args);
+}
+
+bool uart_try_getc(char *c) {
+	if(mmio_read(AUX_MU_LSR_REG) & 0x01) {
+		*c = (char)(mmio_read(AUX_MU_IO_REG) && 0xFF);
+		return true;
+	}
+	return false;
 }
