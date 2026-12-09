@@ -14,6 +14,7 @@ enum cmd {
 
 typedef struct {
 	unsigned int cmd_num;
+	char *name;
 	char *description;
 	void (*func)(void);
 }cmd_struct;
