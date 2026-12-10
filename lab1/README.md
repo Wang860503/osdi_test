@@ -359,3 +359,30 @@ IN:
 0x00080290:  
 OBJD-T: 1f2003d5800a8ad220e4a7f28affff97
 ```
+
+# Simple Shell
+## help
+```
+hello, Mini uart
+Press any key to enter shell.. 4s
+# help
+Available commands:
+help - show list of command
+hello - print hello on screen
+reboot - reboot the system
+
+#
+```
+
+## hello
+```
+# hello
+hello
+```
+
+## reboot
+```
+# reboothello, Mini uart
+Press any key to enter shell.. 3s
+#
+```

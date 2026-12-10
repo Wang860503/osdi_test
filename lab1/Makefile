@@ -31,7 +31,7 @@ clean:
 	@rm -rf *.o $(ELF) $(TARGET)
 
 run: $(TARGET)
-	#qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio
+	@#qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio
 	@qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -serial null -serial stdio
 
 debug: $(TARGET)
