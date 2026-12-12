@@ -1,7 +1,7 @@
 #include "uart.h"
 #include "shell.h"
 
-void main(void) {
+void main(int argc, char **argv) {
 	uart_init();
 	uart_puts("hello, Mini uart\n");
 

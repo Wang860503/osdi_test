@@ -153,3 +153,12 @@ bool uart_try_getc(char *c) {
 	}
 	return false;
 }
+
+uint32_t uart_read_u32(void) {
+	uint32_t val = 0;
+	val |= (uint32_t)uart_getc_raw();
+	val |= (uint32_t)uart_getc_raw() << 8;
+	val |= (uint32_t)uart_getc_raw() << 16;
+	val |= (uint32_t)uart_getc_raw() << 24;
+	return val;
+}
