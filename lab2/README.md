@@ -20,3 +20,19 @@ hello
 # 
 
 ```
+# CPIO 
+## ls
+```
+ubuntu@kernel-dev:~/pi3/osdi_test/lab2$ python3 load_kernel.py /dev/pts/3 ../lab1/kernel.img 
+Sending ../lab1/kernel.img (4672 bytes, checksum=0x000613a7) to /dev/pts/3
+Transfer complete. Interactive console ready (Ctrl+] to exit):
+
+Image loaded(4672 bytes). Jumping to 0x80000...
+hello, Mini uart
+Press any key to enter shell.. 4s
+# ls
+hello
+help
+# 
+
+```

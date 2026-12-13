@@ -2,6 +2,8 @@
 
 #include "delay.h"
 #include "uart.h"
+#include "cpio.h"
+#include "string.h"
 
 #define MAX_CMD_LEN 64
 
@@ -26,7 +28,13 @@ static const cmd_struct cmds[] = {{
                                       .name = "reboot",
                                       .description = "reboot the system\n",
                                       .func = reboot,
-                                  }};
+                                  },
+				  {
+				      .cmd_num = CMD_LS,
+				      .name = "ls",
+				      .description = "show files name in rootfs",
+				      .func = cpio_ls,
+				  }};
 
 static void help() {
   uart_puts("\nAvailable commands:\n");
@@ -43,14 +51,6 @@ static void reboot() {
       PM_PASSWORD | 10;  // 10 ticks until reset
 }
 
-static unsigned char my_strcmp(const char* str1, const char* str2) {
-  while (*str1 && (*str1 == *str2)) {
-    *str1++;
-    *str2++;
-  }
-  return *(const unsigned char*)str1 - *(const unsigned char*)str2;
-}
-
 static void shell_execute(const char* cmd) {
   if (my_strcmp(cmd, cmds[CMD_HELP].name) == 0) {
     cmds[CMD_HELP].func();
@@ -58,6 +58,8 @@ static void shell_execute(const char* cmd) {
     cmds[CMD_HELLO].func();
   } else if (my_strcmp(cmd, cmds[CMD_REBOOT].name) == 0) {
     cmds[CMD_REBOOT].func();
+  } else if (my_strcmp(cmd, cmds[CMD_LS].name) == 0) {
+    cmds[CMD_LS].func();
   } else {
     uart_puts("\nUnknown command: %s", cmd);
   }

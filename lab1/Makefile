@@ -6,14 +6,18 @@ CFLAGS := -fno-stack-protector
 LDFLAGS := -T linker.ld
 TARGET := kernel.img
 ELF := kernel.elf
+ROOTFS := initramfs.cpio
 
 SRC_S := $(wildcard *.S)
 SRC_C := $(wildcard *.c)
 OBJS := $(SRC_S:.S=.o) $(SRC_C:.c=.o)
 
-.PHONY : all clean run debug
+.PHONY : all clean run 
 
-all: $(TARGET)
+all: $(TARGET) #$(ROOTFS)
+
+$(ROOTFS):
+	cd rootfs/ && find . | cpio -o -H newc > ../initramfs.cpio
 
 $(TARGET): $(ELF)
 	$(OBJCOPY) -O binary $< $@
@@ -24,16 +28,11 @@ $(ELF): $(OBJS)
 %.o: %.S
 	@$(CC) $(CFLAGS) -c $< -o $@
 
-%.o: %.c
+%.c: %.S
 	@$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	@rm -rf *.o $(ELF) $(TARGET)
+	@rm -rf *.o $(ELF) $(TARGET) $(ROOTFS) 
 
-run: $(TARGET)
-	@#qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio
-	@qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -serial null -serial stdio
-
-debug: $(TARGET)
-	@qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -display none -d in_asm -serial null -serial stdio -S s
-
+run:
+	@qemu-system-aarch64 -M raspi3ap -kernel $(TARGET) -initrd $(ROOTFS) -display none -serial null -serial pty
