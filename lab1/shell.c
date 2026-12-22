@@ -7,9 +7,9 @@
 
 #define MAX_CMD_LEN 64
 
-static void help(const char *);
-static void hello(const char *);
-static void reboot(const char *);
+static void help(int, char **);
+static void hello(int, char **);
+static void reboot(int, char **);
 
 static const cmd_struct cmds[] = {{
                                       .cmd_num = CMD_HELP,
@@ -42,8 +42,8 @@ static const cmd_struct cmds[] = {{
 				      .func = cpio_cat,
 				  }};
 
-static void help(const char *arg) {
-  if (arg && *arg != '\0') {
+static void help(int argc, char *argv[]) {
+  if (argc > 1) {
   	uart_puts("\n%s: does not take arguments", __func__);
 	return;
   }
@@ -54,16 +54,16 @@ static void help(const char *arg) {
   }
 }
 
-static void hello(const char *arg) { 
-	if (arg && *arg != '\0') {
+static void hello(int argc, char *argv[]) { 
+	if (argc > 1) {
     		uart_puts("\n%s: does not take arguments", __func__);
     		return;
   	}
 	uart_puts("\nhello"); 
 }
 
-static void reboot(const char *arg) {
-  if (arg && *arg != '\0') {
+static void reboot(int argc, char *argv[]) {
+  if (argc > 1) {
     	uart_puts("\n%s: does not take arguments", __func__);
     	return;
   }
@@ -72,31 +72,42 @@ static void reboot(const char *arg) {
       PM_PASSWORD | 10;  // 10 ticks until reset
 }
 
-static void shell_execute(const char* cmd) {
-  const char *arg = "";
-  const char *p = cmd;
+static void shell_execute(char* cmd) {
+  char *argv[MAX_ARGS + 1];
+  int argc = 0;
+  char *p = cmd;
 
-  while(*p != '\0') {
-  	if (*p == ' ') {
-		arg = ++p;
+  while(*p != '\0' && argc < MAX_ARGS) {
+	while (*p == ' ') {
+		*p++ = '\0';
+	}
+	if (*p == '\0') {
 		break;
 	}
-	p++;
+
+	argv[argc++] = p;
+
+	while(*p != '\0' && *p != ' ') {
+		p++;
+	}
+	if (*p == ' ') {
+		*p++ = '\0';
+	}
+  }
+  argv[argc] = NULL;
+
+  if (argc == 0) {
+	  return;
   }
 
-  if (my_strncmp(cmd, cmds[CMD_HELP].name, 4) == 0) {
-    cmds[CMD_HELP].func(arg);
-  } else if (my_strncmp(cmd, cmds[CMD_HELLO].name, 5) == 0) {
-    cmds[CMD_HELLO].func(arg);
-  } else if (my_strncmp(cmd, cmds[CMD_REBOOT].name, 5) == 0) {
-    cmds[CMD_REBOOT].func(arg);
-  } else if (my_strncmp(cmd, cmds[CMD_LS].name, 2) == 0) {
-    cmds[CMD_LS].func(arg);
-  } else if (my_strncmp(cmd, cmds[CMD_CAT].name, 3) == 0) {
-    cmds[CMD_CAT].func(arg);
-  } else {
-    uart_puts("\nUnknown command: %s", cmd);
+  for (unsigned int i = 0; i < (sizeof(cmds) / sizeof(cmds[0])); i++) {
+  	if (my_strcmp(argv[0], cmds[i].name) == 0) {
+		cmds[i].func(argc, argv);
+		return;
+	}
   }
+
+  uart_puts("\nUnknown command: %s", cmd);
 }
 
 static void shell_run(void) {
