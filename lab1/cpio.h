@@ -29,7 +29,7 @@ struct cpio_newc_header {
 
 typedef struct cpio_newc_header cpio_newc_header;
 
-void cpio_ls(void);
+void cpio_ls(const char*);
 void cpio_cat(const char*);
 
 #endif

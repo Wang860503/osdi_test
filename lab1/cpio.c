@@ -10,7 +10,16 @@ static uint32_t align4(uint32_t value) {
 	return value;
 }
 
-void cpio_ls(void) {
+static char* get_content(const char* file_name) {
+
+}
+
+void cpio_ls(const char *arg) {
+	if (arg && *arg != '\0') {
+    		uart_puts("\n%s: does not take arguments", __func__);
+    		return;
+  	}
+
 	const cpio_newc_header *cpio_file = (const cpio_newc_header *)QEMU_CPIO_BASE;
 	for(;;) {
 		if (my_strncmp(cpio_file->c_magic, CPIO_MAGIC, 6) != 0) {
@@ -33,5 +42,9 @@ void cpio_ls(void) {
 	}	
 }
 
-void cpio_cat(const char *file_name) {
+void cpio_cat(const char *arg) {
+	if (!arg || *arg == '\0') {
+		uart_puts("\n%s: please input file name!", __func__);
+		return;
+	}	
 }
